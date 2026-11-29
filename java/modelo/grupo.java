@@ -13,15 +13,15 @@ public class Grupo {
         this.bloques = bloques;
     }
 
-    public Curso getCurso() {
+    public Curso Curso() {
         return curso;
     }
 
-    public int getNumeroGrupo() {
+    public int NumeroGrupo() {
         return numeroGrupo;
     }
 
-    public List<BloqueHorario> getBloques() {
+    public List<BloqueHorario> Bloques() {
         return bloques;
     }
 }

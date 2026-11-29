@@ -15,19 +15,19 @@ public class Curso {
         this.horario = horario;
     }
 
-    public String getCodigo() {
+    public String Codigo() {
         return codigo;
     }
 
-    public String getNombre() {
+    public String Nombre() {
         return nombre;
     }
 
-    public int getGrupo() {
+    public int Grupo() {
         return grupo;
     }
 
-    public List<BloqueHorario> getHorario() {
+    public List<BloqueHorario> Horario() {
         return horario;
     }
 }

@@ -12,11 +12,11 @@ public abstract class CombinacionHorario {
         this.cursos = cursos;
     }
 
-    public String getId() {
+    public String Id() {
         return id;
     }
 
-    public List<Curso> getCursos() {
+    public List<Curso> Cursos() {
         return cursos;
     }
 
