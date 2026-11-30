@@ -2,19 +2,19 @@ package modelo;
 
 import java.util.List;
 
-public class Grupo {
-    private final Curso curso;
+public class grupo {
+    private final curso cursoAsignado;
     private final int numeroGrupo;
     private final List<BloqueHorario> bloques;
 
-    public Grupo(Curso curso, int numeroGrupo, List<BloqueHorario> bloques) {
-        this.curso = curso;
+    public grupo(curso cursoAsignado, int numeroGrupo, List<BloqueHorario> bloques) {
+        this.cursoAsignado = cursoAsignado;
         this.numeroGrupo = numeroGrupo;
         this.bloques = bloques;
     }
 
-    public Curso Curso() {
-        return curso;
+    public curso Curso() {
+        return cursoAsignado;
     }
 
     public int NumeroGrupo() {
