@@ -216,7 +216,16 @@ public class VentanaPrincipal extends JFrame {
                 if (col == -1) {
                     continue;
                 }
-                for (int hora = bloque.getHoraInicio(); hora < bloque.getHoraFin(); hora++) {
+                
+                // Convertimos los minutos a horas enteras para la grilla
+                int horaInicio = bloque.getHoraInicio() / 60;
+                int horaFin = bloque.getHoraFin() / 60;
+                // Si tiene minutos (ej. 9:20), lo redondeamos hacia arriba para que pinte el bloque completo
+                if (bloque.getHoraFin() % 60 != 0) {
+                    horaFin++;
+                }
+
+                for (int hora = horaInicio; hora < horaFin; hora++) {
                     int fila = hora - HORA_INICIO;
                     if (fila >= 0 && fila < modeloHorario.getRowCount()) {
                         modeloHorario.setValueAt(contenidoCelda, fila, col);

@@ -42,13 +42,15 @@ public class LectorProlog {
                         JsonObject h = horariosArray.get(k).getAsJsonObject();
                         String diaCompleto = traducirDia(h.get("dia").getAsString());
                         
-                        // Extraemos horas y minutos correctamente
+                        // --- CÁLCULO EN MINUTOS DESDE MEDIANOCHE ---
                         String hiStr = h.get("hora_inicio").getAsString();
                         String hfStr = h.get("hora_fin").getAsString();
-                        int hi = Integer.parseInt(hiStr.split(":")[0]);
-                        int hf = Integer.parseInt(hfStr.split(":")[0]);
-                        // Si termina en minutos (ej. 9:20), lo aproximamos a la hora entera para que pinte bien
-                        if (!hfStr.endsWith(":00")) hf++; 
+                        
+                        String[] inicioParts = hiStr.split(":");
+                        int hi = Integer.parseInt(inicioParts[0]) * 60 + Integer.parseInt(inicioParts[1]);
+                        
+                        String[] finParts = hfStr.split(":");
+                        int hf = Integer.parseInt(finParts[0]) * 60 + Integer.parseInt(finParts[1]);
                         
                         bloques.add(new BloqueHorario(diaCompleto, hi, hf));
                     }
@@ -72,7 +74,8 @@ public class LectorProlog {
                 boolean cumple = res.get("cumple").getAsBoolean();
                 JsonArray cursosArray = res.getAsJsonArray("cursos");
                 
-                List<Grupo> gruposCombinacion = new ArrayList<>();
+                // Usamos List<curso> como definió el compañero originalmente
+                List<curso> cursosCombinacion = new ArrayList<>();
 
                 for (int j = 0; j < cursosArray.size(); j++) {
                     JsonObject cursoJson = cursosArray.get(j).getAsJsonObject();
@@ -81,17 +84,17 @@ public class LectorProlog {
 
                     InfoCurso info = catalogoC.get(codigo);
                     if (info != null) {
-                        Curso cursoObj = new Curso(codigo, info.nombre);
                         List<BloqueHorario> horarios = info.horariosPorGrupo.getOrDefault(numGrupo, new ArrayList<>());
-                        gruposCombinacion.add(new Grupo(cursoObj, numGrupo, horarios));
+                        // Instanciamos el curso con los 4 parámetros
+                        cursosCombinacion.add(new curso(codigo, info.nombre, numGrupo, horarios));
                     }
                 }
 
                 if (cumple) {
-                    combinaciones.add(new CombinacionHorario.Valida(id, gruposCombinacion));
+                    combinaciones.add(new CombinacionHorario.Valida(id, cursosCombinacion));
                 } else {
                     String razon = res.get("razon").getAsString();
-                    combinaciones.add(new CombinacionHorario.Rechazada(id, gruposCombinacion, razon));
+                    combinaciones.add(new CombinacionHorario.Rechazada(id, cursosCombinacion, razon));
                 }
             }
         } catch (Exception e) {
