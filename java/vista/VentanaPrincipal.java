@@ -30,6 +30,7 @@ public class VentanaPrincipal extends JFrame {
     private final JLabel barraEstado;
     private final JLabel lblDetalleSeleccion;
     private final Map<String, Color> coloresCursos = new HashMap<>();
+    private EstrategiaOrdenamiento estrategiaActual;
 
     public VentanaPrincipal(List<CombinacionHorario> combinacionesIniciales) {
         this.combinaciones = new ArrayList<>(combinacionesIniciales);
@@ -53,6 +54,7 @@ public class VentanaPrincipal extends JFrame {
             "Criterio del Grupo"
         };
         comboOrden = new JComboBox<>(criterios);
+        estrategiaActual = EstrategiaOrdenamiento.desdeNombre((String) comboOrden.getSelectedItem());
         comboOrden.addActionListener(e -> aplicarOrdenamiento());
         panelOrden.add(comboOrden);
         panelIzquierdo.add(panelOrden, BorderLayout.NORTH);
@@ -128,6 +130,14 @@ public class VentanaPrincipal extends JFrame {
     public void actualizarCombinaciones(List<CombinacionHorario> nuevasCombinaciones) {
         combinaciones.clear();
         combinaciones.addAll(nuevasCombinaciones);
+        refrescarVistaLista(false);
+        barraEstado.setText(" Mostrando " + combinaciones.size() + " combinaciones.");
+    }
+
+    private void refrescarVistaLista(boolean mantenerOrdenActual) {
+        if (mantenerOrdenActual && estrategiaActual != null) {
+            combinaciones.sort(estrategiaActual.comparador());
+        }
         modeloLista.clear();
         combinaciones.forEach(modeloLista::addElement);
         if (!combinaciones.isEmpty()) {
@@ -135,7 +145,6 @@ public class VentanaPrincipal extends JFrame {
         } else {
             mostrarHorario(null);
         }
-        barraEstado.setText(" Mostrando " + combinaciones.size() + " combinaciones.");
     }
 
     private void mostrarHorario(CombinacionHorario combinacion) {
@@ -225,7 +234,9 @@ public class VentanaPrincipal extends JFrame {
 
     private void aplicarOrdenamiento() {
         String criterio = (String) comboOrden.getSelectedItem();
-        barraEstado.setText(" Criterio seleccionado: " + criterio + " (pendiente conectar Strategy).");
+        estrategiaActual = EstrategiaOrdenamiento.desdeNombre(criterio);
+        refrescarVistaLista(true);
+        barraEstado.setText(" Ordenado por: " + criterio + " (" + combinaciones.size() + " combinaciones).");
     }
 
     private static class CombinacionCellRenderer extends DefaultListCellRenderer {
