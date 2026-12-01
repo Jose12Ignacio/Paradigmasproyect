@@ -11,7 +11,7 @@ import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import modelo.BloqueHorario;
 import modelo.CombinacionHorario;
-import modelo.curso;
+import modelo.Grupo;
 
 public class VentanaPrincipal extends JFrame {
 
@@ -104,7 +104,7 @@ public class VentanaPrincipal extends JFrame {
         }
 
         tablaHorario = new JTable(modeloHorario);
-        tablaHorario.setRowHeight(46);
+        tablaHorario.setRowHeight(65);
         tablaHorario.getTableHeader().setReorderingAllowed(false);
         tablaHorario.getColumnModel().getColumn(0).setPreferredWidth(95);
 
@@ -125,19 +125,6 @@ public class VentanaPrincipal extends JFrame {
         }
     }
 
-    public void actualizarCombinaciones(List<CombinacionHorario> nuevasCombinaciones) {
-        combinaciones.clear();
-        combinaciones.addAll(nuevasCombinaciones);
-        modeloLista.clear();
-        combinaciones.forEach(modeloLista::addElement);
-        if (!combinaciones.isEmpty()) {
-            listaCombinaciones.setSelectedIndex(0);
-        } else {
-            mostrarHorario(null);
-        }
-        barraEstado.setText(" Mostrando " + combinaciones.size() + " combinaciones.");
-    }
-
     private void mostrarHorario(CombinacionHorario combinacion) {
         limpiarTabla();
 
@@ -147,15 +134,16 @@ public class VentanaPrincipal extends JFrame {
             return;
         }
 
-        lblDetalleSeleccion.setText(combinacion.Id() + " — " + combinacion.getEstadoDetalle());
+        lblDetalleSeleccion.setText(combinacion.getId() + " — " + combinacion.getEstadoDetalle());
         lblDetalleSeleccion.setForeground(
                 combinacion.esValida() ? new Color(22, 101, 52) : new Color(153, 27, 27)
         );
 
-        for (curso itemCurso : combinacion.Cursos()) {
-            String codigo = itemCurso.Codigo();
-            String nombre = itemCurso.Nombre();
-            int numGrupo = itemCurso.Grupo();
+        // AQUI ESTÁ EL CAMBIO CLAVE: Recorremos la lista de grupos
+        for (Grupo grupo : combinacion.getGrupos()) {
+            String codigo = grupo.getCurso().getCodigo();
+            String nombre = grupo.getCurso().getNombre();
+            int numGrupo = grupo.getNumero();
 
             asignarColorCurso(codigo);
 
@@ -164,7 +152,8 @@ public class VentanaPrincipal extends JFrame {
                     codigo, numGrupo, nombre
             );
 
-            for (BloqueHorario bloque : itemCurso.Horario()) {
+            // Pintamos los bloques de ESTE grupo
+            for (BloqueHorario bloque : grupo.getBloques()) {
                 int col = indiceDia(bloque.getDia());
                 if (col == -1) {
                     continue;
