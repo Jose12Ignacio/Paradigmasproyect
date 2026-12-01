@@ -1,15 +1,15 @@
 package vista;
 
-import modelo.BloqueHorario;
-import modelo.CombinacionHorario;
-import modelo.curso;
-
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import modelo.BloqueHorario;
+import modelo.CombinacionHorario;
+import modelo.curso;
 
 public interface EstrategiaOrdenamiento {
     Comparator<CombinacionHorario> comparador();
@@ -57,7 +57,6 @@ public interface EstrategiaOrdenamiento {
     class CriterioGrupoStrategy implements EstrategiaOrdenamiento {
         @Override
         public Comparator<CombinacionHorario> comparador() {
-            // Criterio base del grupo: menor total de horas semanales y luego menor suma de números de grupo
             return Comparator.comparingInt(EstrategiaOrdenamiento::totalHorasSemanales)
                     .thenComparingInt(EstrategiaOrdenamiento::sumaNumerosGrupo)
                     .thenComparing(CombinacionHorario::Id);
@@ -82,7 +81,7 @@ public interface EstrategiaOrdenamiento {
             for (BloqueHorario b : c.Horario()) {
                 if (b.getDia() != null && b.getHoraFin() > b.getHoraInicio()) {
                     String dia = b.getDia().trim().toLowerCase();
-                    rangosPorDia.computeIfAbsent(dia, k -> new java.util.ArrayList<>())
+                    rangosPorDia.computeIfAbsent(dia, k -> new ArrayList<>())
                             .add(new int[]{b.getHoraInicio(), b.getHoraFin()});
                 }
             }

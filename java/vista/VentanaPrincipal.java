@@ -11,7 +11,7 @@ import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import modelo.BloqueHorario;
 import modelo.CombinacionHorario;
-import modelo.Grupo;
+import modelo.curso;
 
 public class VentanaPrincipal extends JFrame {
 
@@ -33,17 +33,25 @@ public class VentanaPrincipal extends JFrame {
     private EstrategiaOrdenamiento estrategiaActual;
 
     public VentanaPrincipal(List<CombinacionHorario> combinacionesIniciales) {
-        this.combinaciones = new ArrayList<>(combinacionesIniciales);
+        this.combinaciones = new ArrayList<>();
+        if (combinacionesIniciales != null) {
+            for (CombinacionHorario comb : combinacionesIniciales) {
+                if (comb != null) {
+                    this.combinaciones.add(comb);
+                }
+            }
+        }
 
         setTitle("CEmestre - Constructor de Horarios");
-        setSize(1200, 800);
+        setSize(1280, 820);
+        setMinimumSize(new Dimension(1100, 720));
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
         setLayout(new BorderLayout(10, 10));
 
         JPanel panelIzquierdo = new JPanel(new BorderLayout(5, 5));
-        panelIzquierdo.setPreferredSize(new Dimension(360, 0));
-        panelIzquierdo.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        panelIzquierdo.setPreferredSize(new Dimension(420, 0));
+        panelIzquierdo.setBorder(BorderFactory.createEmptyBorder(10, 10, 5, 5));
 
         JPanel panelOrden = new JPanel(new FlowLayout(FlowLayout.LEFT));
         panelOrden.add(new JLabel("Ordenar por:"));
@@ -82,11 +90,14 @@ public class VentanaPrincipal extends JFrame {
         add(panelIzquierdo, BorderLayout.WEST);
 
         JPanel panelHorario = new JPanel(new BorderLayout(6, 6));
-        panelHorario.setBorder(BorderFactory.createTitledBorder(
-                BorderFactory.createEtchedBorder(),
-                "Horario Semanal",
-                TitledBorder.LEFT,
-                TitledBorder.TOP
+        panelHorario.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createEmptyBorder(10, 0, 5, 10),
+                BorderFactory.createTitledBorder(
+                        BorderFactory.createEtchedBorder(),
+                        "Horario Semanal",
+                        TitledBorder.LEFT,
+                        TitledBorder.TOP
+                )
         ));
 
         lblDetalleSeleccion = new JLabel("Seleccione una combinación para ver el horario", SwingConstants.CENTER);
@@ -119,7 +130,10 @@ public class VentanaPrincipal extends JFrame {
         add(panelHorario, BorderLayout.CENTER);
 
         barraEstado = new JLabel(" Listo. " + combinaciones.size() + " combinaciones cargadas.");
-        barraEstado.setBorder(BorderFactory.createEtchedBorder());
+        barraEstado.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createEtchedBorder(),
+                BorderFactory.createEmptyBorder(4, 8, 4, 8)
+        ));
         add(barraEstado, BorderLayout.SOUTH);
 
         if (!combinaciones.isEmpty()) {
@@ -129,9 +143,30 @@ public class VentanaPrincipal extends JFrame {
 
     public void actualizarCombinaciones(List<CombinacionHorario> nuevasCombinaciones) {
         combinaciones.clear();
-        combinaciones.addAll(nuevasCombinaciones);
+        if (nuevasCombinaciones != null) {
+            for (CombinacionHorario comb : nuevasCombinaciones) {
+                if (comb != null) {
+                    combinaciones.add(comb);
+                }
+            }
+        }
         refrescarVistaLista(false);
         barraEstado.setText(" Mostrando " + combinaciones.size() + " combinaciones.");
+    }
+
+    public void establecerYOrdenarCombinaciones(List<CombinacionHorario> nuevasCombinaciones) {
+        combinaciones.clear();
+        if (nuevasCombinaciones != null) {
+            for (CombinacionHorario comb : nuevasCombinaciones) {
+                if (comb != null) {
+                    combinaciones.add(comb);
+                }
+            }
+        }
+        String criterio = (String) comboOrden.getSelectedItem();
+        estrategiaActual = EstrategiaOrdenamiento.desdeNombre(criterio);
+        refrescarVistaLista(true);
+        barraEstado.setText(" Ordenado por: " + criterio + " (" + combinaciones.size() + " combinaciones).");
     }
 
     private void refrescarVistaLista(boolean mantenerOrdenActual) {
@@ -140,9 +175,12 @@ public class VentanaPrincipal extends JFrame {
         }
         modeloLista.clear();
         combinaciones.forEach(modeloLista::addElement);
+
         if (!combinaciones.isEmpty()) {
             listaCombinaciones.setSelectedIndex(0);
+            mostrarHorario(listaCombinaciones.getSelectedValue());
         } else {
+            listaCombinaciones.clearSelection();
             mostrarHorario(null);
         }
     }
@@ -156,16 +194,15 @@ public class VentanaPrincipal extends JFrame {
             return;
         }
 
-        lblDetalleSeleccion.setText(combinacion.getId() + " — " + combinacion.getEstadoDetalle());
+        lblDetalleSeleccion.setText(combinacion.Id() + " — " + combinacion.getEstadoDetalle());
         lblDetalleSeleccion.setForeground(
                 combinacion.esValida() ? new Color(22, 101, 52) : new Color(153, 27, 27)
         );
 
-        // AQUI ESTÁ EL CAMBIO CLAVE: Recorremos la lista de grupos
-        for (Grupo grupo : combinacion.getGrupos()) {
-            String codigo = grupo.getCurso().getCodigo();
-            String nombre = grupo.getCurso().getNombre();
-            int numGrupo = grupo.getNumero();
+        for (curso itemCurso : combinacion.Cursos()) {
+            String codigo = itemCurso.Codigo();
+            String nombre = itemCurso.Nombre();
+            int numGrupo = itemCurso.Grupo();
 
             asignarColorCurso(codigo);
 
@@ -174,8 +211,7 @@ public class VentanaPrincipal extends JFrame {
                     codigo, numGrupo, nombre
             );
 
-            // Pintamos los bloques de ESTE grupo
-            for (BloqueHorario bloque : grupo.getBloques()) {
+            for (BloqueHorario bloque : itemCurso.Horario()) {
                 int col = indiceDia(bloque.getDia());
                 if (col == -1) {
                     continue;
