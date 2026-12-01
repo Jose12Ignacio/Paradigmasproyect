@@ -4,15 +4,20 @@ import java.util.List;
 
 public abstract class CombinacionHorario {
     private final String id;
-    private final List<Grupo> grupos;
+    private final List<curso> cursos;
 
-    public CombinacionHorario(String id, List<Grupo> grupos) {
+    public CombinacionHorario(String id, List<curso> cursos) {
         this.id = id;
-        this.grupos = grupos;
+        this.cursos = cursos;
     }
 
-    public String getId() { return id; }
-    public List<Grupo> getGrupos() { return grupos; }
+    public String Id() {
+        return id;
+    }
+
+    public List<curso> Cursos() {
+        return cursos;
+    }
 
     public abstract boolean esValida();
     public abstract String getEstadoDetalle();
@@ -23,19 +28,41 @@ public abstract class CombinacionHorario {
     }
 
     public static class Valida extends CombinacionHorario {
-        public Valida(String id, List<Grupo> grupos) { super(id, grupos); }
-        @Override public boolean esValida() { return true; }
-        @Override public String getEstadoDetalle() { return "Válida (" + getGrupos().size() + " cursos)"; }
+        public Valida(String id, List<curso> cursos) {
+            super(id, cursos);
+        }
+
+        @Override
+        public boolean esValida() {
+            return true;
+        }
+
+        @Override
+        public String getEstadoDetalle() {
+            return "Válida (" + Cursos().size() + " cursos)";
+        }
     }
 
     public static class Rechazada extends CombinacionHorario {
         private final String razonRechazo;
-        public Rechazada(String id, List<Grupo> grupos, String razonRechazo) {
-            super(id, grupos);
+
+        public Rechazada(String id, List<curso> cursos, String razonRechazo) {
+            super(id, cursos);
             this.razonRechazo = razonRechazo;
         }
-        public String getRazonRechazo() { return razonRechazo; }
-        @Override public boolean esValida() { return false; }
-        @Override public String getEstadoDetalle() { return "Rechazada (" + razonRechazo + ")"; }
+
+        public String getRazonRechazo() {
+            return razonRechazo;
+        }
+
+        @Override
+        public boolean esValida() {
+            return false;
+        }
+
+        @Override
+        public String getEstadoDetalle() {
+            return "Rechazada (" + razonRechazo + ")";
+        }
     }
 }
