@@ -1,33 +1,19 @@
 package modelo;
 
-import java.util.List;
-
-public class curso {
+public class Curso {
     private final String codigo;
     private final String nombre;
-    private final int grupo;
-    private final List<BloqueHorario> horario;
 
-    public curso(String codigo, String nombre, int grupo, List<BloqueHorario> horario) {
+    public Curso(String codigo, String nombre) {
         this.codigo = codigo;
         this.nombre = nombre;
-        this.grupo = grupo;
-        this.horario = horario;
     }
 
-    public String Codigo() {
+    public String getCodigo() {
         return codigo;
     }
 
-    public String Nombre() {
+    public String getNombre() {
         return nombre;
-    }
-
-    public int Grupo() {
-        return grupo;
-    }
-
-    public List<BloqueHorario> Horario() {
-        return horario;
     }
 }
