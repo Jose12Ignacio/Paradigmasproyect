@@ -41,12 +41,23 @@ Para que VS Code o su IDE la reconozca, asegúrese de que el archivo `settings.j
     "lib/**/*.jar"
 ]
 
+
+##  Control de Versiones (Archivos Ignorados)
+
+Dado que la carpeta out/ y los archivos .class son generados automáticamente por el compilador y varían según el sistema operativo, no deben ser subidos al repositorio. El archivo .gitignore en la raíz del proyecto ya incluye las reglas para ignorar estos archivos (*.class y out/).
+
+
 ###  Compilar y Ejecutar
-Dado que la carpeta lib está un nivel arriba de java/, desde la terminal ubíquese en la carpeta java/ y ejecute los comandos incluyendo el -cp (Classpath):
+Para mantener el proyecto limpio, no se deben generar los archivos .class (bytecode) mezclados con el código fuente. Por ello, utilizamos el parámetro -d out para indicarle a Java que guarde todos los archivos compilados dentro de la carpeta out/.
 
-Compilar:
+Dado que la carpeta lib/ (con Gson) está un nivel arriba de java/, desde la terminal ubíquese en la carpeta java/ y ejecute los siguientes comandos:
+
+Compilar todo el proyecto, incluyendo pruebas:
 cd java
-javac -cp "../lib/gson-2.10.1.jar;." main.java modelo\*.java vista\*.java
+javac -cp "../lib/gson-2.10.1.jar;." -d out main.java modelo\*.java vista\*.java ordenamiento\*.java pruebas\*.java
 
-Ejecutar:
-java -cp "../lib/gson-2.10.1.jar;." main
+Ejecutar la interfaz gráfica:
+java -cp "out;../lib/gson-2.10.1.jar" main
+
+Ejecutar el archivo de pruebas:
+java -cp "out;../lib/gson-2.10.1.jar" pruebas.PruebasOrdenamiento
